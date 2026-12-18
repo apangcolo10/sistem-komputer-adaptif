@@ -1,0 +1,33 @@
+{
+  "algoritma": "Decision Tree (CART, gini, max_depth=4)",
+  "fitur": [
+    "benar_hardware",
+    "benar_software",
+    "benar_brainware",
+    "skor_total"
+  ],
+  "kelas": [
+    "Rendah",
+    "Sedang",
+    "Tinggi"
+  ],
+  "akurasi_uji": 1.0,
+  "jumlah_data": 80,
+  "tree": {
+    "feature": 3,
+    "threshold": 55.0,
+    "left": {
+      "class": "Rendah"
+    },
+    "right": {
+      "feature": 3,
+      "threshold": 75.0,
+      "left": {
+        "class": "Sedang"
+      },
+      "right": {
+        "class": "Tinggi"
+      }
+    }
+  }
+}
