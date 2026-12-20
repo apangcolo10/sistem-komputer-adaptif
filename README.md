@@ -15,7 +15,7 @@ Kebutuhan: Python 3.9 atau lebih baru. Untuk melatih ulang model (opsional) tamb
 
 ## Alur aplikasi
 Login / buat akun, Beranda, Materi (wajib baca 3 topik), Latihan (soal acak tanpa batas, minimal 5 soal untuk membuka kuis),
-Kuis 10 soal (3 perangkat keras, 3 perangkat lunak dan pengguna, 4 cara kerja/bilangan/logika). Kuis pertama memakai 10 soal inti kuesioner penelitian; kuis ulang diacak dari bank soal. Lalu Hasil dan Rekomendasi.
+Kuis 10 soal (3 perangkat keras, 3 perangkat lunak dan pengguna, 4 cara kerja/bilangan/logika). Kuis pertama memakai 10 soal inti kuesioner penelitian; kuis ulang diacak dari bank soal. Latihan hanya memakai 24 soal di luar soal inti agar soal kuis pertama tidak bocor. Lalu Hasil dan Rekomendasi.
 
 ## Integrasi model Decision Tree
 - `model/train_decision_tree.py` melatih pohon (scikit-learn) dari `model/dataset_latihan.csv` dan mengekspor `model/decision_tree.json`.
@@ -28,7 +28,7 @@ Kuis 10 soal (3 perangkat keras, 3 perangkat lunak dan pengguna, 4 cara kerja/bi
 ```
 app.py              aplikasi Flask (rute, database, logika belajar)
 model_prediksi.py   memuat decision_tree.json dan memprediksi
-data/               bank_soal.py (32 soal, 10 di antaranya soal inti kuesioner), materi_data.py (3 topik)
+data/               bank_soal.py (34 soal: 10 soal inti kuesioner + 24 soal tambahan), materi_data.py (3 topik)
 model/              decision_tree.json, train_decision_tree.py, dataset_latihan.csv
 templates/          halaman HTML (Jinja2)
 static/             css/style.css, js/app.js
@@ -43,6 +43,6 @@ Menambah soal: tambahkan dict di `data/bank_soal.py`. Mengubah materi: `data/mat
 4. Buka berkas WSGI (tautan di tab Web), ganti seluruh isinya dengan isi `wsgi_pythonanywhere.py` (ubah `USERNAME`).
 5. (Disarankan) Di tab Web bagian **Environment variables**, atur `SECRET_KEY` ke teks acak panjang. Jika tidak diatur, kunci dibuat otomatis di `instance/secret_key`.
 6. Klik **Reload**, lalu buka `https://USERNAME.pythonanywhere.com`. Cek juga `/health`.
-7. Di tab Web, klik **Run until 3 months from today** sebelum kedaluwarsa.
+7. Di tab Web, klik **Run until 1 month from today** sebelum kedaluwarsa.
 
 Jangan unggah folder `instance/` ke repositori: isinya database siswa dan kunci rahasia.
