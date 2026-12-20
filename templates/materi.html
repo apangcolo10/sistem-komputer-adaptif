@@ -1,0 +1,88 @@
+{% extends "app.html" %}
+{% block judul %}Materi &amp; Latihan{% endblock %}
+{% block konten %}
+<h1 class="judul-halaman">Materi dan latihan</h1>
+
+<div class="tabs" role="tablist" data-tabs>
+  <button role="tab" class="tab {{ 'aktif' if tab == 'materi' }}" data-tab="materi" aria-selected="{{ 'true' if tab == 'materi' else 'false' }}">📖 Materi</button>
+  <button role="tab" class="tab {{ 'aktif' if tab == 'latihan' }}" data-tab="latihan" aria-selected="{{ 'true' if tab == 'latihan' else 'false' }}">✏️ Latihan {{ '🔒' if latihan_terkunci }}</button>
+</div>
+
+<!-- ================= TAB MATERI ================= -->
+<section class="panel-tab" id="tab-materi" {{ '' if tab == 'materi' else 'hidden' }}>
+  <div class="pilih-topik" data-pilih-topik>
+    {% for kode, t in TOPIK.items() %}
+      <button type="button" class="chip-topik t-{{ t.warna }} {{ 'aktif' if kode == topik_aktif }}" data-topik="{{ kode }}">
+        <span aria-hidden="true">{{ t.ikon }}</span> {{ t.nama }}
+        <span class="centang" data-centang="{{ kode }}" {{ '' if kode in pg.dibaca else 'hidden' }}>✓</span>
+      </button>
+    {% endfor %}
+  </div>
+
+  {% for kode, t in TOPIK.items() %}
+    {% set sudah = kode in pg.dibaca %}
+    <article class="materi t-{{ t.warna }}" data-materi="{{ kode }}" {{ '' if kode == topik_aktif else 'hidden' }}>
+      <header class="materi-kepala">
+        <span class="topik-ikon" aria-hidden="true">{{ t.ikon }}</span>
+        <div><h2>{{ t.nama }}</h2><p class="sub">{{ t.sub }}</p></div>
+      </header>
+      <p class="materi-intro">{{ t.intro }}</p>
+      <div class="poin-daftar">
+        {% for p in t.poin %}
+          <div class="poin"><h3>{{ p.judul }}</h3><p>{{ p.isi }}</p></div>
+        {% endfor %}
+      </div>
+      <aside class="fakta"><strong>Ingat ya:</strong> {{ t.fakta }}</aside>
+      <div class="materi-aksi">
+        <button type="button" class="btn btn-utama" data-tandai="{{ kode }}" {{ 'hidden' if sudah }}>Saya sudah membaca {{ t.nama }}</button>
+        <span class="sudah-baca" data-sudah="{{ kode }}" {{ '' if sudah else 'hidden' }}>✓ Materi ini sudah kamu baca</span>
+      </div>
+    </article>
+  {% endfor %}
+
+  <div class="kotak-lanjut" data-kotak-lanjut {{ '' if pg.materi_selesai else 'hidden' }}>
+    <p><strong>Semua materi sudah dibaca.</strong> Saatnya berlatih soal.</p>
+    <button type="button" class="btn btn-utama" data-ke-latihan>Mulai latihan</button>
+  </div>
+  <p class="catatan-kecil" data-info-materi {{ 'hidden' if pg.materi_selesai }}>Baca ketiga materi dan tekan tombol "Saya sudah membaca" untuk membuka latihan.</p>
+</section>
+
+<!-- ================= TAB LATIHAN ================= -->
+<section class="panel-tab" id="tab-latihan" {{ '' if tab == 'latihan' else 'hidden' }}>
+  <div class="terkunci-kotak" data-latihan-kunci {{ '' if latihan_terkunci else 'hidden' }}>
+    <div class="besar">🔒</div>
+    <h2>Latihan belum terbuka</h2>
+    <p>Baca dulu ketiga materi (Perangkat Keras, Perangkat Lunak dan Pengguna, Cara Kerja dan Bilangan). Setelah itu latihan terbuka otomatis.</p>
+    <button type="button" class="btn btn-utama" data-ke-materi>Ke materi</button>
+  </div>
+
+  <div data-latihan-isi {{ 'hidden' if latihan_terkunci }} data-awal-topik="{{ awal_topik }}">
+    <div class="latihan-atas">
+      <div class="filter" data-filter>
+        <button type="button" class="chip aktif" data-f="semua">Semua topik</button>
+        {% for kode, t in TOPIK.items() %}
+          <button type="button" class="chip" data-f="{{ kode }}">{{ t.ikon }} {{ t.nama }}</button>
+        {% endfor %}
+      </div>
+      <div class="skor-sesi">
+        <span>Sesi ini: <strong data-sesi-benar>0</strong> benar dari <strong data-sesi-total>0</strong></span>
+        <span>Total latihan: <strong data-total-latihan>{{ pg.latihan }}</strong></span>
+      </div>
+    </div>
+
+    <div class="syarat-kuis">
+      <div class="bar"><div class="bar-isi" data-bar-latihan style="width:{{ [100, (pg.latihan / min_latihan * 100)|round|int]|min }}%"></div></div>
+      <small data-teks-syarat>{{ 'Kuis sudah terbuka. Kamu boleh lanjut latihan sebanyak yang kamu mau.' if pg.latihan_siap else 'Kerjakan minimal ' ~ min_latihan ~ ' soal untuk membuka kuis.' }}</small>
+    </div>
+
+    <article class="kartu soal-kartu" data-soal-kartu aria-live="polite">
+      <p class="muat">Memuat soal…</p>
+    </article>
+
+    <div class="latihan-aksi">
+      <button type="button" class="btn btn-utama" data-berikut hidden>Soal berikutnya</button>
+      <a class="btn btn-sekunder" data-ke-kuis href="{{ url_for('kuis') }}" {{ '' if pg.kuis_buka else 'hidden' }}>Masuk ke kuis</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

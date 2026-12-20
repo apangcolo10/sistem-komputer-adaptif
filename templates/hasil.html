@@ -1,0 +1,64 @@
+{% extends "app.html" %}
+{% block judul %}Hasil kuis{% endblock %}
+{% block konten %}
+<h1 class="judul-halaman">Hasil kuismu</h1>
+
+<section class="hasil-utama kartu {{ 'lulus' if lulus else 'belum' }}">
+  <div class="cincin" style="--p: {{ skor }}" role="img" aria-label="Nilai {{ skor }} dari 100">
+    <div class="cincin-isi"><strong>{{ skor }}</strong><span>dari 100</span></div>
+  </div>
+  <div class="hasil-teks">
+    <h2>{{ 'Kerja bagus, kamu di atas standar!' if lulus else 'Sedikit lagi mencapai standar' }}</h2>
+    <p>{{ total_benar }} dari {{ an.detail|length }} soal benar. Standar nilai: {{ nilai_lulus }}.</p>
+    <a class="btn btn-utama" href="{{ url_for('rekomendasi') }}">{{ 'Lihat tantangan lanjutan' if lulus else 'Lihat saran belajar' }}</a>
+  </div>
+</section>
+
+<div class="grid-dua">
+  <section class="kartu">
+    <h2 class="judul-kartu">Nilai per topik</h2>
+    {% for kode, t in TOPIK.items() %}
+      {% set p = an.per[kode] %}
+      {% set persen = ((p.benar / p.total * 100)|round|int) if p.total else 0 %}
+      <div class="baris-topik t-{{ t.warna }}">
+        <div class="baris-label"><span>{{ t.ikon }} {{ t.nama }}</span><strong>{{ p.benar }}/{{ p.total }}</strong></div>
+        <div class="bar"><div class="bar-isi" style="width:{{ persen }}%"></div></div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="kartu kartu-model">
+    <h2 class="judul-kartu">Prediksi model Decision Tree</h2>
+    <p class="kelas kelas-{{ pred.kelas|lower }}">{{ label_kelas }}</p>
+    <p>{{ pesan_kelas }}</p>
+    <details class="jalur">
+      <summary>Bagaimana model memutuskan?</summary>
+      <p>Pohon keputusan memeriksa fitur dari kuismu langkah demi langkah:</p>
+      <ol>{% for j in pred.jalur %}<li><code>{{ j }}</code></li>{% endfor %}<li>Hasil: <strong>{{ pred.kelas }}</strong></li></ol>
+      <small>{{ model.algoritma }}</small>
+    </details>
+  </section>
+</div>
+
+<section class="kartu">
+  <h2 class="judul-kartu">Pembahasan soal</h2>
+  <div class="pembahasan">
+    {% for d in an.detail %}
+      {% set s = d.soal %}
+      {% set t = TOPIK[s.topik] %}
+      <details class="bahas {{ 'benar' if d.benar else 'salah' }}">
+        <summary>
+          <span class="status">{{ '✓' if d.benar else '✗' }}</span>
+          <span class="bahas-q">{{ loop.index }}. {{ s.q }}</span>
+          <span class="label-topik t-{{ t.warna }}">{{ t.nama }}</span>
+        </summary>
+        <div class="bahas-isi">
+          <p>Jawabanmu: <strong>{% if d.pilihan is none %}tidak dijawab{% else %}{{ huruf(d.pilihan) }}. {{ s.o[d.pilihan] }}{% endif %}</strong></p>
+          {% if not d.benar %}<p>Jawaban benar: <strong>{{ huruf(s.a) }}. {{ s.o[s.a] }}</strong></p>{% endif %}
+          <p class="penjelasan">{{ s.e }}</p>
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

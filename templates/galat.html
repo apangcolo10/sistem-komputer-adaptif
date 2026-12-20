@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block judul %}Galat {{ kode }}{% endblock %}
+{% block isi %}
+<main class="wrap" style="max-width:520px;text-align:center;padding-top:64px">
+  <div class="kartu">
+    <h1>{{ kode }}</h1>
+    <p>{{ pesan }}</p>
+    <a class="btn btn-utama" href="{{ url_for('masuk') }}">Kembali ke beranda</a>
+  </div>
+</main>
+{% endblock %}

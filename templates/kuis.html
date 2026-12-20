@@ -1,0 +1,59 @@
+{% extends "app.html" %}
+{% block judul %}Kuis{% endblock %}
+{% block konten %}
+<h1 class="judul-halaman">Kuis sistem komputer</h1>
+
+{% if not at %}
+  <section class="kartu kartu-mulai">
+    <div class="besar" aria-hidden="true">🎯</div>
+    <h2>Siap uji kemampuanmu?</h2>
+    <ul class="daftar-aturan">
+      <li>10 soal pilihan ganda: perangkat keras, perangkat lunak dan pengguna, serta cara kerja, bilangan, dan logika.</li>
+      <li>Kuis pertama berisi 10 soal kuis dasar komputer. Kuis berikutnya diacak ulang dari bank soal.</li>
+      <li>Nilai di bawah {{ nilai_lulus }} akan mendapat saran materi yang perlu diulang.</li>
+    </ul>
+    <form method="post" action="{{ url_for('kuis') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="mulai">
+      <button class="btn btn-utama btn-besar" type="submit">Mulai kuis</button>
+    </form>
+  </section>
+{% else %}
+  {% set total = soal_kuis|length %}
+  <form method="post" action="{{ url_for('kuis') }}" class="kuis" data-kuis data-total="{{ total }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="aksi" value="kirim">
+    <input type="hidden" name="attempt" value="{{ at.id }}">
+
+    <div class="kuis-atas">
+      <strong data-no-teks>Soal 1 dari {{ total }}</strong>
+      <span data-terjawab-teks>0 terjawab</span>
+    </div>
+    <div class="bar"><div class="bar-isi" data-bar-kuis style="width:0%"></div></div>
+
+    {% for s in soal_kuis %}
+      {% set t = TOPIK[s.topik] %}
+      <fieldset class="kartu soal-kuis" data-soal="{{ loop.index0 }}">
+        <legend class="label-topik t-{{ t.warna }}">{{ t.ikon }} {{ t.nama }}</legend>
+        <p class="soal-teks"><span class="no">{{ loop.index }}.</span> {{ s.q }}</p>
+        <div class="opsi-daftar">
+          {% for teks in s.o %}
+            <label class="opsi">
+              <input type="radio" name="j[{{ s.id }}]" value="{{ loop.index0 }}">
+              <span class="huruf">{{ huruf(loop.index0) }}</span>
+              <span class="teks">{{ teks }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+
+    <div class="kuis-nav">
+      <button type="button" class="btn btn-sekunder" data-sebelum>Sebelumnya</button>
+      <button type="button" class="btn btn-utama" data-sesudah>Berikutnya</button>
+      <button type="submit" class="btn btn-utama" data-kirim hidden>Kirim jawaban</button>
+    </div>
+    <p class="notif notif-error" data-peringatan hidden role="alert"></p>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,81 +1,48 @@
-# Sistem Komputer API — Decision Tree
+# Sistem Komputer: Prototipe Pembelajaran Adaptif (Flask)
 
-Python Flask API untuk melayani prediksi tingkat penguasaan siswa pada website Sistem Komputer (PHP + MySQL).
+Aplikasi web Python (Flask + SQLite) untuk siswa SMP/MTs di Provinsi Gorontalo. Topik: **Perangkat Keras; Perangkat Lunak dan Pengguna; Cara Kerja, Bilangan, dan Logika**.
+Adaptasi pembelajaran memakai model **Decision Tree** yang dijalankan langsung di Python.
 
-## Kesesuaian dengan website PHP
-
-API ini menggunakan model yang sama dengan proyek PHP, yaitu `model/decision_tree.json`.
-
-Empat fitur yang diterima:
-- `benar_hardware` (0–4)
-- `benar_software` (0–3)
-- `benar_brainware` (0–3)
-- `skor_total` (0–100)
-
-Kelas hasil: `Rendah`, `Sedang`, atau `Tinggi`.
-
-Format respons menyediakan `kelas` dan `jalur`, sesuai struktur hasil yang saat ini dipakai fungsi PHP `prediksi_penguasaan()`.
-
-## Struktur repository
-
-```text
-sistem-komputer-api/
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-└── model/
-    ├── decision_tree.json
-    ├── dataset_latihan.csv
-    └── train_decision_tree.py
-```
-
-## Deploy ke Render
-
-Buat **Web Service** dari repository GitHub ini dengan pengaturan:
-
-- Runtime/Language: Python
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `gunicorn app:app`
-
-Tambahkan Environment Variable di Render:
-
-- Key: `API_SECRET`
-- Value: buat token acak yang panjang dan rahasia. Simpan nilai yang sama di konfigurasi PHP pada hosting; jangan masukkan token ke GitHub.
-
-Setelah deploy, tes endpoint `https://NAMA-SERVICE.onrender.com/health`. Endpoint ini tidak memerlukan API key.
-
-## Menguji prediksi
-
-Endpoint `POST /prediksi` memerlukan header `X-API-Key` yang nilainya sama dengan `API_SECRET` di Render.
-
-Contoh body JSON:
-
-```json
-{
-  "benar_hardware": 3,
-  "benar_software": 2,
-  "benar_brainware": 2,
-  "skor_total": 70
-}
-```
-
-Contoh menggunakan cURL:
-
+## Cara menjalankan di komputer sendiri
 ```bash
-curl -X POST "https://NAMA-SERVICE.onrender.com/prediksi"   -H "Content-Type: application/json"   -H "X-API-Key: TOKEN_RAHASIA_KAMU"   -d '{"benar_hardware":3,"benar_software":2,"benar_brainware":2,"skor_total":70}'
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
 ```
+Buka http://127.0.0.1:5000 lalu **Buat akun**. Database SQLite dibuat otomatis di `instance/adaptif.db`.
+Kebutuhan: Python 3.9 atau lebih baru. Untuk melatih ulang model (opsional) tambahkan `pip install scikit-learn pandas`.
 
-Respons berisi `status`, `prediksi`, `kelas`, `jalur`, `fitur`, dan `algoritma`.
+## Alur aplikasi
+Login / buat akun, Beranda, Materi (wajib baca 3 topik), Latihan (soal acak tanpa batas, minimal 5 soal untuk membuka kuis),
+Kuis 10 soal (3 perangkat keras, 3 perangkat lunak dan pengguna, 4 cara kerja/bilangan/logika). Kuis pertama memakai 10 soal inti kuesioner penelitian; kuis ulang diacak dari bank soal. Lalu Hasil dan Rekomendasi.
 
-## Catatan model dan dataset
+## Integrasi model Decision Tree
+- `model/train_decision_tree.py` melatih pohon (scikit-learn) dari `model/dataset_latihan.csv` dan mengekspor `model/decision_tree.json`.
+- `model_prediksi.py` memuat JSON itu dan menelusuri pohonnya. Fungsi `prediksi()` dipanggil oleh `app.py` saat kuis dikirim.
+- Fitur: `benar_keras`, `benar_lunak`, `benar_kerja`, `skor_total`. Kelas: Rendah, Sedang, Tinggi.
+- Prediksi menentukan isi halaman Rekomendasi (penjelasan dasar / latihan tambahan / materi lanjutan).
+- Dataset bawaan bersifat sintetis. Untuk memakai model Tugas 4 kelompok, latih ulang dengan data tersebut lalu ekspor ke format JSON yang sama.
 
-File model JSON disalin dari proyek PHP yang dilampirkan. Dataset dan script pelatihan juga disertakan untuk dokumentasi dan pelatihan ulang.
+## Struktur
+```
+app.py              aplikasi Flask (rute, database, logika belajar)
+model_prediksi.py   memuat decision_tree.json dan memprediksi
+data/               bank_soal.py (32 soal, 10 di antaranya soal inti kuesioner), materi_data.py (3 topik)
+model/              decision_tree.json, train_decision_tree.py, dataset_latihan.csv
+templates/          halaman HTML (Jinja2)
+static/             css/style.css, js/app.js
+wsgi_pythonanywhere.py   contoh berkas WSGI
+```
+Menambah soal: tambahkan dict di `data/bank_soal.py`. Mengubah materi: `data/materi_data.py`.
 
-Dataset bawaan pada proyek sumber merupakan dataset sintetis. Nilai akurasi pada evaluasi dataset sintetis tidak boleh dianggap sebagai bukti akurasi pada data siswa nyata. Jika menggunakan dataset penelitian/kelompok, ganti dataset dengan data yang sah dan latih ulang model; pastikan format ekspor JSON tetap sama.
+## Deploy di PythonAnywhere (akun gratis)
+1. Unggah isi folder ini ke `/home/USERNAME/sistem-komputer` (Files, atau `git clone`).
+2. Tab **Web**, **Add a new web app**, **Manual configuration**, pilih Python 3.10 atau lebih baru.
+3. Di bagian **Virtualenv**, buat dan isi path venv. Di Bash console: `mkvirtualenv sk --python=python3.10 && pip install -r ~/sistem-komputer/requirements.txt`.
+4. Buka berkas WSGI (tautan di tab Web), ganti seluruh isinya dengan isi `wsgi_pythonanywhere.py` (ubah `USERNAME`).
+5. (Disarankan) Di tab Web bagian **Environment variables**, atur `SECRET_KEY` ke teks acak panjang. Jika tidak diatur, kunci dibuat otomatis di `instance/secret_key`.
+6. Klik **Reload**, lalu buka `https://USERNAME.pythonanywhere.com`. Cek juga `/health`.
+7. Di tab Web, klik **Run until 3 months from today** sebelum kedaluwarsa.
 
-## Hubungan dengan PHP
-
-Versi PHP yang dilampirkan saat ini menjalankan `decision_tree.json` secara lokal melalui `includes/model.php`; belum memanggil Render. Setelah API berhasil di-deploy, fungsi `prediksi_penguasaan()` pada PHP perlu diubah agar mengirim empat fitur ke endpoint `/prediksi` melalui HTTPS cURL dan membaca respons `kelas` serta `jalur`.
-
-Database MySQL tetap berada di hosting PHP. API Python ini tidak menyimpan data pengguna dan tidak membutuhkan akses langsung ke database.
+Jangan unggah folder `instance/` ke repositori: isinya database siswa dan kunci rahasia.

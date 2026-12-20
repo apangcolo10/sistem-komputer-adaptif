@@ -1,0 +1,39 @@
+{% extends "app.html" %}
+{% block judul %}Beranda{% endblock %}
+{% block konten %}
+<section class="sapaan">
+  <div>
+    <h1>Halo, {{ user.nama }}! 👋</h1>
+    <p>Selamat datang di {{ app_name }}, aplikasi belajar adaptif untuk siswa SMP/MTs di Provinsi Gorontalo. Di sini kamu belajar apa saja yang membentuk sebuah sistem komputer, lalu menguji pemahamanmu.</p>
+    <a class="btn btn-utama" href="{{ lanjut[1] }}">{{ lanjut[0] }}</a>
+  </div>
+</section>
+
+<h2 class="judul-seksi">Sistem komputer terdiri dari tiga bagian</h2>
+<div class="grid-tiga">
+  {% for kode, t in TOPIK.items() %}
+    <article class="kartu kartu-topik t-{{ t.warna }}">
+      <div class="topik-ikon" aria-hidden="true">{{ t.ikon }}</div>
+      <h3>{{ t.nama }}</h3>
+      <p class="sub">{{ t.sub }}</p>
+      <p>{{ t.intro }}</p>
+      <a class="link-aksi" href="{{ url_for('materi', topik=kode) }}">Baca materi {{ t.nama }}</a>
+    </article>
+  {% endfor %}
+</div>
+
+<h2 class="judul-seksi">Alur belajarmu</h2>
+<ol class="alur">
+  {% for l in langkah %}
+    <li class="alur-item {{ 'selesai' if l.selesai else ('buka' if l.buka else 'kunci') }}">
+      <span class="alur-no">{{ '✓' if l.selesai else (loop.index if l.buka else '🔒') }}</span>
+      <div class="alur-isi">
+        <strong>{{ l.judul }}</strong>
+        <span>{{ l.ket }}</span>
+        <small>{{ l.status }}</small>
+      </div>
+      {% if l.buka %}<a class="btn btn-kecil" href="{{ l.url }}">Buka</a>{% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{% endblock %}

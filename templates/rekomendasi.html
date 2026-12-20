@@ -1,0 +1,68 @@
+{% extends "app.html" %}
+{% block judul %}Saran belajar{% endblock %}
+{% block konten %}
+<h1 class="judul-halaman">Saran belajar untukmu</h1>
+
+<section class="kartu saran-kepala {{ 'lulus' if lulus else 'belum' }}">
+  <div class="besar" aria-hidden="true">{{ '🚀' if lulus else '🔁' }}</div>
+  <div>
+    <h2>{{ ('Nilaimu ' ~ skor ~ '. Siap lanjut ke tantangan!') if lulus else ('Nilaimu ' ~ skor ~ '. Yuk ulang materi yang masih salah.') }}</h2>
+    <p>Model Decision Tree memprediksi: <strong>{{ label_kelas }}</strong>.
+      {% if kelas == 'Rendah' %}Mulai dari penjelasan dasar topik di bawah, lalu coba latihan lagi.
+      {% elif kelas == 'Sedang' %}Baca ulang topik di bawah, lalu perkuat dengan latihan tambahan.
+      {% else %}Kamu boleh lanjut ke materi lanjutan atau kuis baru.{% endif %}</p>
+  </div>
+</section>
+
+{% if lemah %}
+  <h2 class="judul-seksi">{{ 'Masih bisa dimantapkan' if lulus else 'Pelajari lagi topik ini' }}</h2>
+  <div class="grid-saran">
+    {% for kode, p in lemah.items() %}
+      {% set t = TOPIK[kode] %}
+      <article class="kartu saran-topik t-{{ t.warna }}">
+        <header>
+          <span class="topik-ikon" aria-hidden="true">{{ t.ikon }}</span>
+          <div><h3>{{ t.nama }}</h3><p class="sub">{{ p.salah|length }} soal salah dari {{ p.total }}</p></div>
+        </header>
+        <p class="kecil">Soal yang masih salah:</p>
+        <ul class="soal-salah">
+          {% for s in p.salah %}
+            <li>{{ s.q }} <em>Jawaban benar: {{ s.o[s.a] }}</em></li>
+          {% endfor %}
+        </ul>
+        <div class="aksi-baris">
+          <a class="btn btn-kecil" href="{{ url_for('materi', topik=kode) }}">Baca ulang materi</a>
+          <a class="btn btn-kecil btn-garis" href="{{ url_for('materi', tab='latihan', topik=kode) }}">Latihan {{ t.nama }}</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="kartu"><p><strong>Semua jawabanmu benar!</strong> Tidak ada materi yang perlu diulang.</p></section>
+{% endif %}
+
+{% if kelas == 'Tinggi' %}
+  <h2 class="judul-seksi">Materi lanjutan</h2>
+  <div class="grid-tiga">
+    {% for kode, t in TOPIK.items() %}
+      <article class="kartu kartu-topik t-{{ t.warna }}">
+        <div class="topik-ikon" aria-hidden="true">{{ t.ikon }}</div>
+        <h3>{{ t.nama }}</h3>
+        <p>{{ t.lanjutan }}</p>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<section class="kartu ajakan">
+  <div>
+    <h2>Siap coba kuis lagi?</h2>
+    <p>Soal akan diacak ulang dari bank soal, tetap mencakup perangkat keras, perangkat lunak dan pengguna, serta cara kerja, bilangan, dan logika.</p>
+  </div>
+  <form method="post" action="{{ url_for('kuis') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="aksi" value="mulai">
+    <button class="btn btn-utama btn-besar" type="submit">Mulai kuis lagi</button>
+  </form>
+</section>
+{% endblock %}

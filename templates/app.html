@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block isi %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('beranda') }}"><span class="brand-chip" aria-hidden="true">▣</span><span>{{ app_name }}</span></a>
+  <nav class="nav-desktop" aria-label="Menu utama">
+    {% for m in menu %}
+      <a href="{{ m.url }}" class="nav-link {{ 'aktif' if m.kode == aktif }} {{ '' if m.buka else 'terkunci' }}">{{ m.nama }}{{ '' if m.buka else ' 🔒' }}</a>
+    {% endfor %}
+  </nav>
+  <div class="user-chip">
+    <span class="avatar" aria-hidden="true">{{ user.nama[0]|upper }}</span>
+    <span class="user-nama">{{ user.nama }}</span>
+    <a class="btn-keluar" href="{{ url_for('keluar') }}">Keluar</a>
+  </div>
+</header>
+<main class="wrap">
+{% for tipe, pesan in get_flashed_messages(with_categories=true) %}
+  <div class="notif notif-{{ tipe }}" role="status">{{ pesan }}</div>
+{% endfor %}
+{% block konten %}{% endblock %}
+</main>
+<nav class="nav-bawah" aria-label="Menu utama">
+  {% for m in menu %}
+    <a href="{{ m.url }}" class="{{ 'aktif' if m.kode == aktif }} {{ '' if m.buka else 'terkunci' }}">
+      <span class="ikon">{{ m.ikon if m.buka else '🔒' }}</span><span>{{ m.nama }}</span>
+    </a>
+  {% endfor %}
+</nav>
+{% endblock %}

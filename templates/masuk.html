@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block judul %}Masuk{% endblock %}
+{% block kelas_body %}halaman-masuk{% endblock %}
+{% block isi %}
+<div class="masuk-grid">
+  <section class="masuk-hero" aria-label="Tentang aplikasi">
+    <div class="brand brand-besar"><span class="brand-chip" aria-hidden="true">▣</span><span>{{ app_name }}</span></div>
+    <h1>Kenali tiga bagian sistem komputer, satu per satu.</h1>
+    <p>Belajar perangkat keras, perangkat lunak dan pengguna, serta cara kerja komputer, bilangan heksadesimal, dan gerbang logika. Latihan sepuasnya, kuis 10 soal, lalu aplikasi menyarankan materi yang perlu kamu ulang.</p>
+    <p class="catatan-kecil">Untuk siswa SMP/MTs di Provinsi Gorontalo.</p>
+    <div class="blok-tiga" aria-hidden="true">
+      <div class="blok hw"><span>🖥️</span>Perangkat Keras</div>
+      <div class="blok sw"><span>💿</span>Perangkat Lunak</div>
+      <div class="blok bw"><span>🔢</span>Cara Kerja &amp; Bilangan</div>
+    </div>
+  </section>
+
+  <section class="masuk-form kartu" aria-label="Form masuk">
+    <div class="tab-masuk" role="tablist">
+      <a role="tab" aria-selected="{{ 'true' if mode == 'login' else 'false' }}" class="{{ 'aktif' if mode == 'login' }}" href="{{ url_for('masuk', mode='login') }}">Masuk</a>
+      <a role="tab" aria-selected="{{ 'true' if mode == 'daftar' else 'false' }}" class="{{ 'aktif' if mode == 'daftar' }}" href="{{ url_for('masuk', mode='daftar') }}">Buat akun</a>
+    </div>
+
+    {% if error %}<div class="notif notif-error" role="alert">{{ error }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('masuk') }}" autocomplete="on" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="{{ mode }}">
+
+      {% if mode == 'daftar' %}
+        <label class="field">Nama lengkap
+          <input type="text" name="nama" value="{{ val.nama }}" maxlength="60" required autocomplete="name">
+        </label>
+      {% endif %}
+
+      <label class="field">Username
+        <input type="text" name="username" value="{{ val.username }}" maxlength="30" required autocomplete="username" autocapitalize="none">
+      </label>
+
+      <label class="field">Password
+        <span class="pw-wrap">
+          <input type="password" name="password" required minlength="6" autocomplete="{{ 'new-password' if mode == 'daftar' else 'current-password' }}">
+          <button type="button" class="pw-toggle" data-pw-toggle aria-label="Tampilkan password">👁</button>
+        </span>
+      </label>
+
+      {% if mode == 'daftar' %}
+        <label class="field">Ulangi password
+          <input type="password" name="password2" required minlength="6" autocomplete="new-password">
+        </label>
+      {% endif %}
+
+      <button class="btn btn-utama btn-penuh" type="submit">{{ 'Buat akun' if mode == 'daftar' else 'Masuk' }}</button>
+    </form>
+
+    <p class="catatan-kecil">
+      {% if mode == 'daftar' %}Sudah punya akun? <a href="{{ url_for('masuk', mode='login') }}">Masuk di sini</a>
+      {% else %}Belum punya akun? <a href="{{ url_for('masuk', mode='daftar') }}">Buat akun</a>{% endif %}
+    </p>
+  </section>
+</div>
+{% endblock %}
